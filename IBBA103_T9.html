@@ -350,6 +350,7 @@ function host(){
         ${show.v2 ? `<div class="vlabel">Vote 2 (flexible budget)</div>${bar(c2)}` : ""}</div>`;
     }).join("");
     $("#keybox").classList.toggle("hidden", !show.key);
+    $("#groups").innerHTML = gs.length ? `<table class="key" style="max-width:820px;margin-top:16px"><tr><th>Group</th><th>Vote 1</th><th>Flex score</th><th>Vote 2</th></tr>` + gs.map(g => `<tr><td>${esc(g.group)}</td><td>${g.v1 ? PEOPLE.map(p=>g.v1[p.id]||"-").join(" ") : "-"}</td><td>${g.flex ? g.flex.score + " / 12" : "-"}</td><td>${g.v2 ? PEOPLE.map(p=>g.v2[p.id]||"-").join(" ") : "-"}</td></tr>`).join("") + `</table>` : "";
     $("#wall").innerHTML = show.wall ? gs.filter(g => g.why).map(g => `<div><i>${esc(g.group)}</i>${esc(g.why)}</div>`).join("") : "";
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
