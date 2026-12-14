@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounting · Topic 9: Budget Variance</title>
+<style>
+  :root{--navy:#1F3864;--gold:#D4A537;--tint:#EAF0F8;--ink:#333;--grey:#8A94A6;--red:#B8332E;--green:#287F4A;--line:#D6DCE6}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#F7F8FA}
+  .wrap{max-width:560px;margin:0 auto;padding:16px 14px 70px}
+  .kick{color:var(--gold);font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+  h1{color:var(--navy);font-size:24px;margin:4px 0 4px}
+  h2{color:var(--navy);font-size:19px;margin:0 0 8px}
+  .sub{color:var(--navy);font-size:17px;margin-bottom:10px}
+  .card{background:#fff;border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .wallcard{border:3px solid var(--gold)}
+  .muted{color:var(--grey);font-size:14px}
+  .small{font-size:13px;color:var(--grey)}
+  .locked{opacity:.45}.locked .body{display:none}
+  .lockmsg{display:none;color:var(--grey);font-size:14px}.locked .lockmsg{display:block}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{background:var(--navy);color:#fff;text-align:left;padding:7px 6px;font-weight:700}
+  td{padding:7px 6px;border-bottom:1px solid var(--line)}
+  td.num,th.num{text-align:right}
+  tr.total td{background:var(--tint);font-weight:700}
+  input[type=text],textarea{width:100%;font-size:16px;padding:9px;border:2px solid var(--line);border-radius:8px;font-family:inherit}
+  input.ok{border-color:var(--green);background:#EEF8F1}
+  input.bad{border-color:var(--red);background:#FCEEEE}
+  .go{display:block;width:100%;margin-top:12px;padding:13px;font-size:17px;font-weight:700;border:0;border-radius:10px;background:var(--navy);color:#fff;font-family:inherit}
+  .go.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+  .go:disabled{opacity:.35}
+  .done{color:var(--green);font-weight:700;margin-top:8px}
+  .hidden{display:none!important}
+  .facts{background:var(--navy);color:#fff;border-radius:10px;padding:12px;margin-bottom:10px}
+  .facts b{color:var(--gold)}
+  /* bonus pool */
+  .pool{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;border-radius:10px;padding:9px 12px;margin:10px 0;display:flex;justify-content:space-between;font-weight:700}
+  .pool .left{color:var(--gold);font-size:20px}
+  .prow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+  .prow .nm{font-weight:700;color:var(--navy);font-size:17px}
+  .step{display:flex;align-items:center;gap:4px}
+  .step button{width:38px;height:38px;font-size:20px;border:2px solid var(--line);background:#fff;border-radius:8px;font-family:inherit}
+  .step span{min-width:62px;text-align:center;font-weight:700;font-size:16px}
+  .fire{padding:8px 10px;border:2px solid var(--line);background:#fff;border-radius:8px;font-family:inherit;font-size:15px}
+  .fire.on{background:var(--red);border-color:var(--red);color:#fff}
+  .prow.fired .step{opacity:.3}
+  .nobody{margin-top:8px;padding:9px;border:2px solid var(--line);background:#fff;border-radius:8px;width:100%;font-family:inherit;font-size:15px}
+  .nobody.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .need{font-size:13px;color:var(--red);margin-top:6px;min-height:16px}
+  .flexgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;align-items:center}
+  .flexgrid .lab{grid-column:1/3;font-weight:700;color:var(--navy);margin-top:8px}
+  .fu{display:flex;gap:4px}
+  .fu button{padding:9px 10px;border:2px solid var(--line);background:#fff;border-radius:8px;font-size:15px;font-family:inherit}
+  .fu button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .fu.ok button.on{background:var(--green);border-color:var(--green)}
+  .fu.bad button.on{background:var(--red);border-color:var(--red)}
+  .status{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:6px 12px;font-size:12px;color:var(--grey);text-align:center;z-index:5;pointer-events:none}
+  /* host */
+  body.host{background:#fff}
+  .hwrap{max-width:1360px;margin:0 auto;padding:16px 26px 60px}
+  .htop{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+  .hbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .hbar button,.cls button{padding:8px 13px;font-size:15px;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:8px;font-family:inherit;font-weight:700;cursor:pointer}
+  .hbar button.on,.cls button.on{background:var(--navy);color:#fff}
+  .hbar button.warn{border-color:var(--red);color:var(--red)}
+  .hbar .sep{width:14px}
+  .cls{display:flex;gap:6px;align-items:center}
+  .clslabel{font-size:22px;font-weight:700;color:var(--gold)}
+  .stats{display:flex;gap:28px;font-size:17px;margin:6px 0 12px}
+  .stats b{color:var(--navy);font-size:26px;margin-right:4px}
+  .sumgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .pcard{background:var(--tint);border-radius:12px;padding:12px 14px}
+  .pcard h3{margin:0;color:var(--navy);font-size:22px}
+  .pcard .job{color:var(--grey);font-size:14px;margin-bottom:6px}
+  .vline{display:grid;grid-template-columns:62px 1fr 70px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+  .vtrack{background:#fff;height:22px;border-radius:5px;overflow:hidden}
+  .vfill{height:100%;background:var(--green)}
+  .vfill.v1{background:var(--grey)}
+  .firec{font-size:14px;color:var(--red);font-weight:700;margin-top:4px}
+  .gtable{margin-top:18px;font-size:16px}
+  .gtable th{font-size:15px}
+  .gtable td{vertical-align:top}
+  .gname{font-weight:700;color:var(--navy)}
+  .vv{white-space:nowrap}
+  .vv .a{color:var(--grey)}
+  .vv .b{font-weight:700}
+  .fired{color:var(--red);font-weight:700}
+  .wallhead{display:flex;align-items:center;gap:10px;margin-top:22px}
+  .wallhead input{max-width:640px;font-size:17px}
+  .wallq{font-size:26px;color:var(--navy);font-weight:700;margin:14px 0 8px}
+  .wall{columns:3;column-gap:16px}
+  .wall div{break-inside:avoid;background:var(--tint);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:19px}
+  .wall i{display:block;color:var(--grey);font-style:normal;font-size:13px;margin-bottom:3px}
+  .qrbox{display:flex;gap:18px;align-items:center}
+  #qr{background:#fff;padding:6px}
+  .url{font-size:15px;color:var(--navy);font-weight:700;word-break:break-all;max-width:260px}
+  .key td{font-size:15px}
+  .sect{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--gold);font-weight:700;margin:20px 0 6px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="status" id="status">Connecting…</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ====================================================================
+   Accounting · Topic 9: Budget Variance  (IBBA 103 and IBMBA 521)
+   One page, two modes: students open it plainly; the teacher adds #host.
+   Messages travel through the public relay ntfy.sh (no sign-in).
+   Change TOPIC to start a completely fresh room.
+   ==================================================================== */
+const TOPIC = "acct-topic9-budget-variance-k7q2";
+const RELAY = "https://ntfy.sh/" + TOPIC;
+const IS_HOST = location.hash.indexOf("host") >= 0;
+const MOCK = location.search.indexOf("mock") >= 0;   // local testing only
+const POOL = 1000, STEP = 100;
+
+const PEOPLE = [
+  {id:"amy",   name:"Amy",   job:"tickets", actual:20160, flex:21600, diff:1440, dir:"U"},
+  {id:"ben",   name:"Ben",   job:"dinner",  actual:16920, flex:16200, diff:720,  dir:"U"},
+  {id:"cindy", name:"Cindy", job:"drinks",  actual:1620,  flex:1800,  diff:180,  dir:"F"},
+  {id:"david", name:"David", job:"room",    actual:4000,  flex:3000,  diff:1000, dir:"U"}
+];
+const NAME = Object.fromEntries(PEOPLE.map(p => [p.id, p.name]));
+const fmt = n => Number(n).toLocaleString("en-US");
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+function store(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
+function setStatus(t){ $("#status").textContent = t; }
+
+/* ---------------- relay ---------------- */
+let handlers = [];
+const onMsg = fn => handlers.push(fn);
+const dispatch = m => handlers.forEach(h => h(m));
+let mockCh = null;
+async function send(obj){
+  obj.t = Date.now();
+  if (MOCK){ const log = store("mocklog")||[]; log.push(obj); store("mocklog",log); mockCh.postMessage(obj); dispatch(obj); return true; }
+  try{
+    const r = await fetch(RELAY, {method:"POST", body: JSON.stringify(obj)});
+    if(!r.ok) throw new Error(r.status);
+    return true;
+  }catch(e){ setStatus("Could not send. Check the connection and tap again."); return false; }
+}
+function parse(ev){ try{ const m = JSON.parse(ev.message); if(m && m.k) return m; }catch(e){} return null; }
+async function connect(){
+  if (MOCK){
+    mockCh = new BroadcastChannel("t9-mock");
+    mockCh.onmessage = e => dispatch(e.data);
+    (store("mocklog")||[]).forEach(dispatch);
+    setStatus("Mock mode (testing only)");
+    return;
+  }
+  try{
+    const r = await fetch(RELAY + "/json?poll=1&since=all");
+    (await r.text()).split("\n").forEach(line => { if(!line.trim()) return; try{ const ev = JSON.parse(line); if(ev.event==="message"){ const m = parse(ev); if(m) dispatch(m); } }catch(e){} });
+  }catch(e){}
+  const es = new EventSource(RELAY + "/sse");
+  es.onopen = () => setStatus(IS_HOST ? "Live: phones update this screen" : "Connected");
+  es.onerror = () => setStatus("Reconnecting…");
+  es.onmessage = e => { try{ const ev = JSON.parse(e.data); if(ev.event==="message"){ const m = parse(ev); if(m) dispatch(m); } }catch(err){} };
+}
+
+/* ====================================================================
+   STUDENT
+   ==================================================================== */
+function student(){
+  const KEY = "t9_me" + (MOCK ? location.search : "");
+  const fresh = () => ({gid: Math.random().toString(36).slice(2,9), group:"", v1:{bonus:{},fire:null}, v2:{bonus:{},fire:null}, flex:{}, sent:{}, joinedAt: Date.now()});
+  let me = store(KEY) || fresh(); store(KEY, me);
+  const save = () => store(KEY, me);
+  let stage = 0, resetAt = 0;
+
+  $("#app").innerHTML = `
+  <div class="wrap">
+    <div class="kick">Accounting · Topic 9</div>
+    <h1>Budget Variance</h1>
+    <div class="sub">Reward, keep or fire? One phone per group.</div>
+
+    <div class="card wallcard hidden" id="wallcard"><h2>Wall</h2>
+      <div id="wallq" style="font-weight:700;margin-bottom:8px"></div>
+      <textarea id="wallin" rows="3" maxlength="220" placeholder="Your group's answer"></textarea>
+      <button class="go" id="wallgo">Post to the wall</button><div class="done hidden" id="walldone">Posted. You can post again.</div>
+    </div>
+
+    <div class="card" id="s0"><h2>1. Your group</h2>
+      <input type="text" id="grp" placeholder="Group name, e.g. Table 3" maxlength="30">
+      <div class="small" style="margin-top:6px">Add your first names if you like.</div>
+      <button class="go" id="grpgo">Start</button><div class="done hidden" id="grpdone"></div>
+    </div>
+
+    <div class="card" id="s1"><div class="lockmsg">Vote 1 opens when Dr. Ma shows the report.</div>
+      <div class="body"><h2>2. Vote 1: judge from the report</h2>
+      <table><tr><th>Item</th><th class="num">Budget</th><th class="num">Actual</th><th class="num">Diff.</th></tr>
+        <tr><td>Tickets (Amy)</td><td class="num">18,000</td><td class="num">20,160</td><td class="num">2,160 F</td></tr>
+        <tr><td>Dinner (Ben)</td><td class="num">13,500</td><td class="num">16,920</td><td class="num">3,420 U</td></tr>
+        <tr><td>Drinks (Cindy)</td><td class="num">1,500</td><td class="num">1,620</td><td class="num">120 U</td></tr>
+        <tr><td>Room (David)</td><td class="num">3,000</td><td class="num">4,000</td><td class="num">1,000 U</td></tr>
+        <tr class="total"><td>Profit</td><td class="num">0</td><td class="num">(2,380)</td><td class="num">2,380 U</td></tr></table>
+      <div class="small" style="margin-top:10px">Split the <b>NT$1,000 bonus pool</b> between the four. Then fire one person, or nobody. Money you give one person cannot go to another.</div>
+      <div id="v1box"></div>
+      <button class="go" id="v1go" disabled>Send Vote 1</button><div class="done hidden" id="v1done">Vote 1 sent.</div></div>
+    </div>
+
+    <div class="card" id="s2"><div class="lockmsg">Step 3 opens after the twist.</div>
+      <div class="body"><h2>3. The twist: flex the budget</h2>
+      <div class="facts"><b>36 guests came, not 30.</b> Amy cut the ticket price to NT$560. The restaurant charged NT$470 a head. David booked the room late and paid a NT$1,000 rush fee.<br><br>
+      Budget rates: tickets NT$600, dinner NT$450, drinks NT$50 a guest. Room NT$3,000 fixed.</div>
+      <div class="flexgrid" id="flexgrid"></div>
+      <button class="go alt" id="chk">Check our numbers</button>
+      <div class="small" id="chkmsg" style="margin-top:6px"></div>
+      <button class="go" id="flexgo">Send our numbers</button><div class="done hidden" id="flexdone">Numbers sent.</div></div>
+    </div>
+
+    <div class="card" id="s3"><div class="lockmsg">Vote 2 opens after the flex.</div>
+      <div class="body"><h2>4. Vote 2: judge again</h2>
+      <div class="small">Split the NT$1,000 again, on the flexible budget and on what each person controls.</div>
+      <div id="v2box"></div>
+      <div style="margin-top:12px;font-weight:700;color:var(--navy)">One verdict that changed, and why</div>
+      <textarea id="why" rows="3" maxlength="200" placeholder="e.g. Ben: the restaurant raised its price, not him."></textarea>
+      <button class="go" id="v2go" disabled>Send Vote 2</button><div class="done hidden" id="v2done">Vote 2 sent. Look at the screen.</div></div>
+    </div>
+  </div>`;
+
+  /* ---- bonus-pool vote ---- */
+  function voteBox(box, key, btn, extraOk){
+    const v = me[key];
+    box.innerHTML = `<div class="pool"><span>Bonus pool left</span><span class="left">NT$<span class="lft"></span></span></div>` +
+      PEOPLE.map(p => `<div class="prow" data-p="${p.id}"><div><div class="nm">${p.name}</div><div class="small">${p.job}</div></div>
+        <div class="step"><button data-d="-1">−</button><span class="amt"></span><button data-d="1">+</button></div>
+        <button class="fire">Fire</button></div>`).join("") +
+      `<button class="nobody">Fire nobody</button><div class="need"></div>`;
+    const left = () => POOL - PEOPLE.reduce((a,p) => a + (v.bonus[p.id]||0), 0);
+    function paint(){
+      box.querySelector(".lft").textContent = fmt(left());
+      box.querySelectorAll(".prow").forEach(r => {
+        const id = r.dataset.p;
+        r.querySelector(".amt").textContent = "NT$" + fmt(v.bonus[id]||0);
+        r.classList.toggle("fired", v.fire===id);
+        r.querySelector(".fire").classList.toggle("on", v.fire===id);
+      });
+      box.querySelector(".nobody").classList.toggle("on", v.fire==="none");
+      const msgs = [];
+      if(left() > 0) msgs.push(`Give out the last NT$${fmt(left())}.`);
+      if(!v.fire) msgs.push("Fire one person, or tap Fire nobody.");
+      box.querySelector(".need").textContent = msgs.join(" ");
+      $(btn).disabled = msgs.length > 0 || (extraOk && !extraOk());
+    }
+    box.addEventListener("click", e => {
+      const b = e.target.closest("button"); if(!b) return;
+      const row = b.closest(".prow");
+      if(b.classList.contains("nobody")){ v.fire = "none"; }
+      else if(b.classList.contains("fire")){ const id = row.dataset.p; v.fire = v.fire===id ? null : id; if(v.fire===id) v.bonus[id] = 0; }
+      else if(b.dataset.d){
+        const id = row.dataset.p; if(v.fire===id) return;
+        const now = v.bonus[id]||0, d = +b.dataset.d * STEP;
+        if(d > 0 && left() < STEP) return;
+        v.bonus[id] = Math.max(0, now + d);
+      }
+      save(); paint();
+    });
+    paint();
+    return paint;
+  }
+  voteBox($("#v1box"), "v1", "#v1go");
+  const paintV2 = voteBox($("#v2box"), "v2", "#v2go");
+
+  /* ---- flex grid ---- */
+  $("#flexgrid").innerHTML = PEOPLE.map(p => `
+    <div class="lab">${p.name}, ${p.job} <span class="small">(actual ${fmt(p.actual)})</span></div>
+    <div><div class="small">Flexible budget</div><input type="text" inputmode="numeric" data-f="${p.id}"></div>
+    <div><div class="small">Difference</div><div style="display:flex;gap:6px"><input type="text" inputmode="numeric" data-d="${p.id}">
+      <div class="fu" data-u="${p.id}"><button data-v="F">F</button><button data-v="U">U</button></div></div></div>`).join("");
+  const num = s => { const n = parseFloat(String(s||"").replace(/[^0-9.\-]/g,"")); return isNaN(n)?null:Math.abs(n); };
+  document.querySelectorAll("[data-f]").forEach(i => { i.value = (me.flex[i.dataset.f]||{}).f||""; i.oninput = () => { (me.flex[i.dataset.f] ||= {}).f = i.value; save(); i.className=""; }; });
+  document.querySelectorAll("[data-d]").forEach(i => { i.value = (me.flex[i.dataset.d]||{}).d||""; i.oninput = () => { (me.flex[i.dataset.d] ||= {}).d = i.value; save(); i.className=""; }; });
+  document.querySelectorAll(".fu").forEach(g => {
+    const paint = () => g.querySelectorAll("button").forEach(b => b.classList.toggle("on", (me.flex[g.dataset.u]||{}).u===b.dataset.v));
+    g.onclick = e => { const b = e.target.closest("button"); if(!b) return; (me.flex[g.dataset.u] ||= {}).u = b.dataset.v; save(); g.classList.remove("ok","bad"); paint(); };
+    paint();
+  });
+  function score(mark){
+    let s = 0;
+    PEOPLE.forEach(p => {
+      const x = me.flex[p.id]||{};
+      const okF = num(x.f)===p.flex, okD = num(x.d)===p.diff, okU = x.u===p.dir;
+      s += okF + okD + okU;
+      if(mark){
+        $(`[data-f="${p.id}"]`).className = okF?"ok":"bad";
+        $(`[data-d="${p.id}"]`).className = okD?"ok":"bad";
+        const g = $(`[data-u="${p.id}"]`); g.classList.toggle("ok",okU); g.classList.toggle("bad",!okU);
+      }
+    });
+    return s;
+  }
+  me.checks = me.checks||0;
+  $("#chk").onclick = () => { me.checks++; save(); const s = score(true);
+    $("#chkmsg").textContent = s===12 ? "All 12 correct. Send them in." : `${s} of 12 correct. Fix the red ones and check again.`; };
+
+  /* ---- sending ---- */
+  const needGroup = () => { if(!me.group){ $("#grp").focus(); window.scrollTo(0,0); return true; } return false; };
+  $("#grp").value = me.group||"";
+  const showJoined = () => { $("#grpdone").textContent = "Joined as " + me.group; $("#grpdone").classList.remove("hidden"); };
+  if(me.sent.join) showJoined();
+  $("#grpgo").onclick = async () => {
+    const g = $("#grp").value.trim(); if(!g){ $("#grp").focus(); return; }
+    me.group = g; save();
+    if(await send({k:"join", gid:me.gid, group:g})){ me.sent.join = 1; save(); showJoined(); }
+  };
+  $("#v1go").onclick = async () => { if(needGroup()) return;
+    if(await send({k:"v1", gid:me.gid, group:me.group, v:me.v1})){ me.sent.v1=1; save(); $("#v1done").classList.remove("hidden"); } };
+  $("#flexgo").onclick = async () => { if(needGroup()) return;
+    const s = score(true);
+    if(await send({k:"flex", gid:me.gid, group:me.group, score:s, checks:me.checks})){ me.sent.flex=1; save(); $("#flexdone").textContent = `Numbers sent (${s} of 12 correct).`; $("#flexdone").classList.remove("hidden"); } };
+  $("#why").value = me.why||"";
+  $("#why").oninput = () => { me.why = $("#why").value; save(); };
+  $("#v2go").onclick = async () => { if(needGroup()) return;
+    const why = $("#why").value.trim(); me.why = why; save();
+    if(await send({k:"v2", gid:me.gid, group:me.group, v:me.v2, why})){ me.sent.v2=1; save(); $("#v2done").classList.remove("hidden"); } };
+  ["v1","flex","v2"].forEach(k => { if(me.sent[k]) $("#"+k+"done").classList.remove("hidden"); });
+
+  /* ---- wall ---- */
+  let wallPrompt = null;
+  $("#wallgo").onclick = async () => { if(needGroup()) return;
+    const t = $("#wallin").value.trim(); if(!t) return;
+    if(await send({k:"post", gid:me.gid, group:me.group, text:t, q:wallPrompt})){ $("#wallin").value = ""; $("#walldone").classList.remove("hidden"); } };
+  function paintWall(){ $("#wallcard").classList.toggle("hidden", !wallPrompt); $("#wallq").textContent = wallPrompt||""; }
+
+  function paintStage(){ ["s1","s2","s3"].forEach((id,i) => $("#"+id).classList.toggle("locked", stage < i+1)); }
+  paintStage();
+  onMsg(m => {
+    if(m.k==="reset"){ resetAt = m.t; stage = 0; wallPrompt = null; paintStage(); paintWall();
+      if(m.t > (me.joinedAt||0)){ const had = me.group; me = fresh(); me.joinedAt = Date.now(); save(); if(had) location.reload(); }
+      return; }
+    if(m.t < resetAt) return;
+    if(m.k==="stage"){ stage = m.n; paintStage(); }
+    if(m.k==="wall"){ const changed = wallPrompt !== m.q; wallPrompt = m.q || null; paintWall();
+      if(changed){ $("#walldone").classList.add("hidden"); if(wallPrompt) $("#wallcard").scrollIntoView({behavior:"smooth"}); } }
+  });
+  setTimeout(() => { const s = $("#status").textContent; if(s.indexOf("Connected")<0 && s.indexOf("Mock")<0){ stage = 3; paintStage(); setStatus("Offline mode: all steps open. Your answers will not reach the screen."); } }, 12000);
+}
+
+/* ====================================================================
+   HOST
+   ==================================================================== */
+function host(){
+  document.body.classList.add("host");
+  const studentURL = location.href.split("#")[0];
+  let resetAt = store("t9_reset")||0, stage = 0, wallPrompt = null;
+  let groups = {}, posts = [];
+  let show = store("t9_show")||{v1:true, v2:false, table:true, reasons:false, key:false, wall:true};
+  let cls = store("t9_cls")||"IBBA 103";
+
+  $("#app").innerHTML = `
+  <div class="hwrap">
+    <div class="htop">
+      <div>
+        <div class="kick">Accounting · Topic 9 · teacher screen</div>
+        <h1 style="font-size:34px">Budget Variance: Reward, Keep or Fire?</h1>
+        <div class="cls"><span class="clslabel" id="clslabel"></span>
+          <span style="width:10px"></span><button data-cls="IBBA 103">IBBA 103</button><button data-cls="IBMBA 521">IBMBA 521</button></div>
+      </div>
+      <div class="qrbox" id="qrbox"><div id="qr"></div><div><div class="muted">One phone per group</div><div class="url">${esc(studentURL)}</div></div></div>
+    </div>
+    <div class="hbar">
+      <button data-stage="1">Open Vote 1</button><button data-stage="2">Open twist + flex</button><button data-stage="3">Open Vote 2</button>
+      <span class="sep"></span>
+      <button data-show="v1">Show Vote 1</button><button data-show="v2">Show Vote 2</button>
+      <button data-show="table">Groups table</button><button data-show="reasons">Vote 2 reasons</button><button data-show="key">Answer</button>
+      <button id="qrt">Hide QR</button>
+      <span style="flex:1"></span>
+      <button class="warn" id="reset">Reset for a new class</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="sumgrid" id="sum"></div>
+    <div id="keybox" class="hidden" style="margin-top:16px"></div>
+    <div id="gt"></div>
+    <div id="reasons"></div>
+    <div class="wallhead"><span class="sect" style="margin:0">Wall</span>
+      <input type="text" id="wallin" placeholder="Type a question for the wall, e.g. Who should carry the NT$2,380 loss?">
+      <button id="wallopen" class="go" style="width:auto;margin:0;padding:9px 16px">Open on phones</button>
+      <button id="wallclose" class="go alt" style="width:auto;margin:0;padding:9px 16px">Close</button>
+      <button data-show="wall" class="go alt" style="width:auto;margin:0;padding:9px 16px">Show / hide</button></div>
+    <div id="wallbox"></div>
+  </div>`;
+
+  try{ new QRCode($("#qr"), {text: studentURL, width: 150, height: 150}); }catch(e){ $("#qr").textContent = "(QR needs internet)"; }
+  $("#qrt").onclick = () => { $("#qrbox").classList.toggle("hidden"); $("#qrt").textContent = $("#qrbox").classList.contains("hidden") ? "Show QR" : "Hide QR"; };
+  document.querySelectorAll("[data-stage]").forEach(b => b.onclick = () => send({k:"stage", n:+b.dataset.stage}));
+  document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => { show[b.dataset.show] = !show[b.dataset.show]; store("t9_show", show); render(); });
+  document.querySelectorAll("[data-cls]").forEach(b => b.onclick = () => { cls = b.dataset.cls; store("t9_cls", cls); render(); });
+  $("#wallopen").onclick = () => { const q = $("#wallin").value.trim(); if(q) send({k:"wall", q}); };
+  $("#wallclose").onclick = () => send({k:"wall", q:null});
+  $("#reset").onclick = async () => {
+    if(!confirm("Clear all groups, votes and wall posts, and start fresh?")) return;
+    const t = Date.now(); resetAt = t; store("t9_reset", t); groups = {}; posts = []; stage = 0; wallPrompt = null;
+    await send({k:"reset"}); render();
+  };
+
+  $("#keybox").innerHTML = `<table class="key" style="max-width:900px"><tr><th>Person</th><th class="num">Flexible budget</th><th class="num">Actual</th><th class="num">Difference</th><th>Verdict</th></tr>
+    <tr><td>Amy, tickets</td><td class="num">21,600</td><td class="num">20,160</td><td class="num" style="color:var(--red)">1,440 U</td><td style="color:var(--red)"><b>No bonus</b>: the price cut cost 1,440; 6 extra guests added 600</td></tr>
+    <tr><td>Ben, dinner</td><td class="num">16,200</td><td class="num">16,920</td><td class="num">720 U</td><td><b>Keep</b>: all 720 is the restaurant's price rise</td></tr>
+    <tr><td>Cindy, drinks</td><td class="num">1,800</td><td class="num">1,620</td><td class="num" style="color:var(--green)">180 F</td><td style="color:var(--green)"><b>Reward</b>: 36 guests served for less</td></tr>
+    <tr><td>David, room</td><td class="num">3,000</td><td class="num">4,000</td><td class="num" style="color:var(--red)">1,000 U</td><td style="color:var(--red)"><b>Fire</b>: the rush fee was his choice</td></tr>
+    <tr class="total"><td>Profit</td><td class="num">600</td><td class="num">(2,380)</td><td class="num">2,980 U</td><td></td></tr></table>`;
+
+  function avg(gs, key, id){ const xs = gs.filter(g => g[key]).map(g => g[key].bonus[id]||0); return xs.length ? Math.round(xs.reduce((a,b)=>a+b,0)/xs.length) : null; }
+  function fires(gs, key, id){ return gs.filter(g => g[key] && g[key].fire===id).length; }
+  function cell(v, id){ if(!v) return `<span class="a">–</span>`; return v.fire===id ? `<span class="fired">FIRED</span>` : `NT$${fmt(v.bonus[id]||0)}`; }
+
+  function render(){
+    $("#clslabel").textContent = cls;
+    document.querySelectorAll("[data-show]").forEach(b => b.classList.toggle("on", !!show[b.dataset.show]));
+    document.querySelectorAll("[data-stage]").forEach(b => b.classList.toggle("on", +b.dataset.stage <= stage));
+    document.querySelectorAll("[data-cls]").forEach(b => b.classList.toggle("on", b.dataset.cls===cls));
+    const gs = Object.values(groups).sort((a,b) => a.group.localeCompare(b.group, undefined, {numeric:true}));
+    const n1 = gs.filter(g=>g.v1).length, n2 = gs.filter(g=>g.v2).length, fl = gs.filter(g=>g.flex);
+    const av = fl.length ? (fl.reduce((a,g)=>a+g.flex.score,0)/fl.length).toFixed(1) : "–";
+    $("#stats").innerHTML = `<span><b>${gs.length}</b>groups</span><span><b>${n1}</b>Vote 1</span><span><b>${fl.length}</b>flexed (average ${av} of 12)</span><span><b>${n2}</b>Vote 2</span><span><b>${posts.length}</b>wall posts</span>`;
+
+    $("#sum").innerHTML = PEOPLE.map(p => {
+      const line = (key, label, c) => { const a = avg(gs, key, p.id);
+        return `<div class="vline"><span>${label}</span><div class="vtrack"><div class="vfill ${c}" style="width:${a===null?0:a/POOL*100}%"></div></div><b>${a===null?"–":"NT$"+fmt(a)}</b></div>`; };
+      const f1 = fires(gs,"v1",p.id), f2 = fires(gs,"v2",p.id);
+      const fl = [show.v1 && f1 ? `Vote 1: fired by ${f1}` : "", show.v2 && f2 ? `Vote 2: fired by ${f2}` : ""].filter(Boolean).join(" · ");
+      return `<div class="pcard"><h3>${p.name}</h3><div class="job">${p.job} · average bonus per group</div>
+        ${show.v1 ? line("v1","Vote 1","v1") : ""}${show.v2 ? line("v2","Vote 2","") : ""}
+        <div class="firec">${fl || "&nbsp;"}</div></div>`;
+    }).join("");
+
+    $("#keybox").classList.toggle("hidden", !show.key);
+
+    if(show.table && gs.length){
+      const both = show.v1 && show.v2;
+      const vc = (g, id) => both ? `<span class="vv"><span class="a">${cell(g.v1,id)}</span> → <span class="b">${cell(g.v2,id)}</span></span>`
+                              : show.v2 ? cell(g.v2,id) : show.v1 ? cell(g.v1,id) : "";
+      $("#gt").innerHTML = `<div class="sect">Groups ${both ? "(Vote 1 → Vote 2)" : show.v2 ? "(Vote 2)" : show.v1 ? "(Vote 1)" : ""}</div>
+        <table class="gtable"><tr><th>Group</th>${PEOPLE.map(p=>`<th>${p.name}</th>`).join("")}<th class="num">Flex score</th></tr>
+        ${gs.map(g => `<tr><td class="gname">${esc(g.group)}</td>${(show.v1||show.v2) ? PEOPLE.map(p=>`<td>${vc(g,p.id)}</td>`).join("") : PEOPLE.map(()=>"<td></td>").join("")}
+          <td class="num">${g.flex ? g.flex.score + " / 12" : "–"}</td></tr>`).join("")}</table>`;
+    } else $("#gt").innerHTML = "";
+
+    $("#reasons").innerHTML = show.reasons ? `<div class="sect">Vote 2: one verdict that changed</div><div class="wall">${gs.filter(g=>g.why).map(g => `<div><i>${esc(g.group)}</i>${esc(g.why)}</div>`).join("")}</div>` : "";
+
+    const shown = posts.filter(p => p.q === wallPrompt || !wallPrompt);
+    $("#wallbox").innerHTML = show.wall ? `${wallPrompt ? `<div class="wallq">${esc(wallPrompt)}</div>` : ""}
+      <div class="wall">${shown.slice().reverse().map(p => `<div><i>${esc(p.group)}</i>${esc(p.text)}</div>`).join("")}</div>` : "";
+  }
+
+  onMsg(m => {
+    if(m.k==="reset"){ resetAt = Math.max(resetAt, m.t); store("t9_reset", resetAt); groups = {}; posts = []; stage = 0; wallPrompt = null; render(); return; }
+    if(m.t < resetAt) return;
+    if(m.k==="stage"){ stage = m.n; render(); return; }
+    if(m.k==="wall"){ wallPrompt = m.q || null; if(wallPrompt) $("#wallin").value = wallPrompt; render(); return; }
+    if(m.k==="post"){ posts.push({group:m.group, text:m.text, q:m.q||null}); render(); return; }
+    if(!m.gid) return;
+    const g = groups[m.gid] ||= {group: m.group||"?"};
+    if(m.group) g.group = m.group;
+    if(m.k==="v1") g.v1 = m.v;
+    if(m.k==="v2"){ g.v2 = m.v; g.why = m.why; }
+    if(m.k==="flex") g.flex = {score: m.score, checks: m.checks};
+    render();
+  });
+  render();
+}
+
+IS_HOST ? host() : student();
+connect();
+</script>
+</body>
+</html>
